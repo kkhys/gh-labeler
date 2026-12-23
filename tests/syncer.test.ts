@@ -45,6 +45,7 @@ describe(summarizePlan, () => {
       { type: "delete", name: "e", reason: "pruned" },
       { type: "keep", name: "f" },
     ]);
+
     expect(summary).toStrictEqual({
       created: 1,
       updated: 1,
@@ -165,6 +166,7 @@ describe(buildReport, () => {
       failures: [],
       dryRun: true,
     });
+
     expect(report.unmanaged).toStrictEqual(["extra"]);
   });
 });

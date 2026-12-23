@@ -6,6 +6,7 @@ import { makeGitHubLabel, makeLabelSpec } from "./helpers.js";
 describe(planSync, () => {
   it("creates everything for an empty repository", () => {
     const { operations } = planSync([], [makeLabelSpec("bug", "#d73a4a", "Bug")]);
+
     expect(operations).toStrictEqual([
       { type: "create", label: makeLabelSpec("bug", "#d73a4a", "Bug") },
     ]);
@@ -16,6 +17,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bug", "d73a4a", "Bug")],
       [makeLabelSpec("bug", "#d73a4a", "Bug")],
     );
+
     expect(operations).toStrictEqual([{ type: "keep", name: "bug" }]);
   });
 
@@ -24,6 +26,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bug", "D73A4A", "Bug")],
       [makeLabelSpec("bug", "#d73a4a", "Bug")],
     );
+
     expect(operations[0]?.type).toBe("keep");
   });
 
@@ -32,6 +35,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bug", "d73a4a", "Bug")],
       [makeLabelSpec("bug", "#ff0000", "Bug")],
     );
+
     expect(operations[0]).toMatchObject({
       type: "update",
       name: "bug",
@@ -44,6 +48,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bug", "d73a4a", "Old")],
       [makeLabelSpec("bug", "#d73a4a", "New")],
     );
+
     expect(operations[0]).toMatchObject({
       type: "update",
       changes: [{ field: "description", from: "Old", to: "New" }],
@@ -55,6 +60,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bug", "d73a4a", "Old")],
       [makeLabelSpec("bug", "#ff0000", "New")],
     );
+
     expect(operations[0]).toMatchObject({ type: "update" });
     expect((operations[0] as { changes: unknown[] }).changes).toHaveLength(2);
   });
@@ -64,6 +70,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bug", "d73a4a", null)],
       [makeLabelSpec("bug", "#d73a4a")],
     );
+
     expect(operations[0]?.type).toBe("keep");
   });
 
@@ -72,6 +79,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bug", "d73a4a"), makeGitHubLabel("extra", "ffffff")],
       [makeLabelSpec("bug", "#d73a4a")],
     );
+
     expect(operations.some((op) => op.type === "delete")).toBe(false);
     expect(unmanaged).toStrictEqual(["extra"]);
   });
@@ -82,6 +90,7 @@ describe(planSync, () => {
       [makeLabelSpec("bug", "#d73a4a")],
       { prune: true },
     );
+
     expect(operations).toContainEqual({
       type: "delete",
       name: "extra",
@@ -93,18 +102,21 @@ describe(planSync, () => {
   it("deletes labels flagged with delete: true", () => {
     const desired: ConfigEntry[] = [{ name: "obsolete", delete: true }];
     const { operations } = planSync([makeGitHubLabel("obsolete", "d73a4a")], desired);
+
     expect(operations).toStrictEqual([{ type: "delete", name: "obsolete", reason: "flagged" }]);
   });
 
   it("ignores delete flags for labels that do not exist", () => {
     const desired: ConfigEntry[] = [{ name: "ghost", delete: true }];
     const { operations } = planSync([], desired);
+
     expect(operations).toStrictEqual([]);
   });
 
   it("applies delete flags case-insensitively, reporting the repository casing", () => {
     const desired: ConfigEntry[] = [{ name: "WONTFIX", delete: true }];
     const { operations } = planSync([makeGitHubLabel("wontfix", "d73a4a")], desired);
+
     expect(operations).toStrictEqual([{ type: "delete", name: "wontfix", reason: "flagged" }]);
   });
 
@@ -113,6 +125,7 @@ describe(planSync, () => {
       [makeGitHubLabel("Bug", "d73a4a", "Bug")],
       [makeLabelSpec("bug", "#d73a4a", "Bug")],
     );
+
     expect(operations).toStrictEqual([
       {
         type: "update",
@@ -128,6 +141,7 @@ describe(planSync, () => {
       [makeGitHubLabel("Bug", "d73a4a", "Bug")],
       [makeLabelSpec("Bug", "#d73a4a", "Bug")],
     );
+
     expect(operations).toStrictEqual([{ type: "keep", name: "Bug" }]);
   });
 
@@ -139,6 +153,7 @@ describe(planSync, () => {
       [makeLabelSpec("bug", "#d73a4a")],
       { similarity: false },
     );
+
     expect(operations[0]).toMatchObject({
       type: "update",
       changes: [{ field: "name", from: "Bug", to: "bug" }],
@@ -148,6 +163,7 @@ describe(planSync, () => {
   it("renames via alias match", () => {
     const desired: LabelSpec[] = [{ name: "bug", color: "#d73a4a", aliases: ["defect"] }];
     const { operations } = planSync([makeGitHubLabel("defect", "d73a4a")], desired);
+
     expect(operations).toStrictEqual([
       {
         type: "rename",
@@ -162,6 +178,7 @@ describe(planSync, () => {
   it("matches aliases case-insensitively", () => {
     const desired: LabelSpec[] = [{ name: "bug", color: "#d73a4a", aliases: ["defect"] }];
     const { operations } = planSync([makeGitHubLabel("Defect", "d73a4a")], desired);
+
     expect(operations).toStrictEqual([
       {
         type: "rename",
@@ -178,6 +195,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bug-reports", "d73a4a")],
       [makeLabelSpec("bug-report", "#d73a4a")],
     );
+
     expect(operations[0]).toMatchObject({
       type: "rename",
       from: "bug-reports",
@@ -193,6 +211,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bugs", "d73a4a"), makeGitHubLabel("defect", "d73a4a")],
       desired,
     );
+
     expect(operations[0]).toMatchObject({
       type: "rename",
       from: "defect",
@@ -205,6 +224,7 @@ describe(planSync, () => {
       [makeGitHubLabel("enhancement", "d73a4a")],
       [makeLabelSpec("bug", "#d73a4a")],
     );
+
     expect(operations).toStrictEqual([{ type: "create", label: makeLabelSpec("bug", "#d73a4a") }]);
     expect(unmanaged).toStrictEqual(["enhancement"]);
   });
@@ -214,6 +234,7 @@ describe(planSync, () => {
       [makeGitHubLabel("bug-tracker", "d73a4a"), makeGitHubLabel("bug-report", "d73a4a")],
       [makeLabelSpec("bug-reports", "#d73a4a")],
     );
+
     expect(operations[0]).toMatchObject({ type: "rename", from: "bug-report" });
   });
 
@@ -223,6 +244,7 @@ describe(planSync, () => {
       [makeLabelSpec("bug-report", "#d73a4a")],
       { similarity: false },
     );
+
     expect(operations).toStrictEqual([
       { type: "create", label: makeLabelSpec("bug-report", "#d73a4a") },
     ]);
@@ -234,6 +256,7 @@ describe(planSync, () => {
     const { operations } = planSync([makeGitHubLabel("defect", "d73a4a")], desired, {
       similarity: false,
     });
+
     expect(operations[0]).toMatchObject({
       type: "rename",
       from: "defect",
@@ -247,6 +270,7 @@ describe(planSync, () => {
       { name: "issue", color: "#0000ff", aliases: ["defect"] },
     ];
     const { operations } = planSync([makeGitHubLabel("defect", "d73a4a")], desired);
+
     expect(operations[0]).toMatchObject({
       type: "rename",
       from: "defect",
@@ -261,6 +285,7 @@ describe(planSync, () => {
       [makeGitHubLabel("priority: low", "00ff00")],
       [makeLabelSpec("priority: high", "#ff0000"), makeLabelSpec("priority: low", "#00ff00")],
     );
+
     expect(operations).toStrictEqual([
       { type: "create", label: makeLabelSpec("priority: high", "#ff0000") },
       { type: "keep", name: "priority: low" },
@@ -273,6 +298,7 @@ describe(planSync, () => {
       { name: "needs-review", color: "#000000" },
     ];
     const { operations } = planSync([makeGitHubLabel("needs-review", "000000")], desired);
+
     expect(operations).toStrictEqual([
       { type: "create", label: desired[0] },
       { type: "keep", name: "needs-review" },
@@ -286,6 +312,7 @@ describe(planSync, () => {
       { name: "bugs", delete: true },
     ];
     const { operations } = planSync([makeGitHubLabel("bugs", "d73a4a")], desired);
+
     expect(operations).toStrictEqual([
       { type: "create", label: desired[0] },
       { type: "delete", name: "bugs", reason: "flagged" },

@@ -28,6 +28,7 @@ describe(serializeOperation, () => {
       type: "create",
       label: { name: "bug", color: "#ff0000" },
     });
+
     expect(serialized["label"]).not.toHaveProperty("description");
     expect(serialized["label"]).not.toHaveProperty("aliases");
   });
@@ -56,6 +57,7 @@ describe(serializeOperation, () => {
       label: makeLabelSpec("bug", "#ff0000"),
       matchedBy: "alias",
     });
+
     expect(serialized).toMatchObject({
       type: "rename",
       from: "defect",
@@ -114,6 +116,7 @@ describe(reportEnvelope, () => {
     // The JSON round-trip is what's under test, not cloning.
     // eslint-disable-next-line unicorn/prefer-structured-clone
     const parsed = JSON.parse(JSON.stringify(reportEnvelope("sync", report)));
+
     expect(parsed.command).toBe("sync");
     expect(parsed.operations[0].type).toBe("create");
   });
@@ -146,6 +149,7 @@ describe(reportEnvelope, () => {
 describe(errorEnvelope, () => {
   it("includes code, message, and hint", () => {
     const envelope = errorEnvelope("sync", new ConfigError("bad config", "fix it"));
+
     expect(envelope).toStrictEqual({
       schema_version: REPORT_SCHEMA_VERSION,
       command: "sync",
@@ -157,6 +161,7 @@ describe(errorEnvelope, () => {
 
   it("omits a missing hint", () => {
     const envelope = errorEnvelope("sync", new ConfigError("bad config"));
+
     expect(envelope["error"]).not.toHaveProperty("hint");
   });
 });
