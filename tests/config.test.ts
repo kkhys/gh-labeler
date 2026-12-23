@@ -37,6 +37,7 @@ describe(detectFormatFromPath, () => {
 describe(parseConfig, () => {
   it("parses a bare JSON array", () => {
     const config = parseConfig('[{"name":"bug","color":"#ff0000"}]', "json");
+
     expect(config.labels).toHaveLength(1);
     expect(config.labels[0]?.name).toBe("bug");
     expect(config.prune).toBeUndefined();
@@ -44,6 +45,7 @@ describe(parseConfig, () => {
 
   it("parses a bare YAML array", () => {
     const config = parseConfig('- name: bug\n  color: "#ff0000"\n', "yaml");
+
     expect(config.labels).toHaveLength(1);
     expect(config.labels[0]?.name).toBe("bug");
   });
@@ -53,6 +55,7 @@ describe(parseConfig, () => {
       '{"labels":[{"name":"bug","color":"#ff0000"}],"prune":true}',
       "json",
     );
+
     expect(config.labels).toHaveLength(1);
     expect(config.prune).toBe(true);
   });
@@ -62,6 +65,7 @@ describe(parseConfig, () => {
       `{"$schema":"${CONFIG_SCHEMA_URL}","labels":[{"name":"bug","color":"#ff0000"}]}`,
       "json",
     );
+
     expect(config.labels).toHaveLength(1);
   });
 
@@ -115,6 +119,7 @@ describe(parseConfig, () => {
 
   it("parses a deletion entry without a color", () => {
     const config = parseConfig('[{"name":"wontfix","delete":true}]', "json");
+
     expect(config.labels).toStrictEqual([{ name: "wontfix", delete: true }]);
   });
 
@@ -239,6 +244,7 @@ describe(fetchRemoteConfig, () => {
       repo: "r",
       path: "labels.json",
     });
+
     expect(config.labels[0]?.name).toBe("bug");
   });
 
@@ -258,6 +264,7 @@ describe(fetchRemoteConfig, () => {
       ".gh-labeler.json": '[{"name":"high","color":"#ff0000"}]',
     });
     const config = await fetchRemoteConfig(fetcher, { owner: "o", repo: "r" });
+
     expect(config.labels[0]?.name).toBe("high");
   });
 
@@ -266,6 +273,7 @@ describe(fetchRemoteConfig, () => {
       owner: "o",
       repo: "r",
     });
+
     await expect(promise).rejects.toThrow(/No label config found/u);
     await expect(promise).rejects.toMatchObject({
       hint: expect.stringContaining(CONVENTION_CONFIG_FILES[0]),
@@ -288,6 +296,7 @@ function writeConfig(dir: string, name: string, doc: unknown): string {
 describe(resolveConfigExtends, () => {
   it("returns a config without extends unchanged", async () => {
     const config = parseConfig('[{"name":"bug","color":"#ff0000"}]', "json");
+
     await expect(resolveConfigExtends(config, null)).resolves.toBe(config);
   });
 
@@ -308,6 +317,7 @@ describe(resolveConfigExtends, () => {
     });
 
     const resolved = await resolveConfigExtends(loadConfigFile(childPath), childPath);
+
     expect(resolved.labels).toStrictEqual([
       { name: "bug", color: "#00ff00" },
       { name: "docs", color: "#0075ca" },
@@ -324,6 +334,7 @@ describe(resolveConfigExtends, () => {
     });
 
     const resolved = await resolveConfigExtends(loadConfigFile(childPath), childPath);
+
     expect(resolved.labels).toStrictEqual([{ name: "wontfix", delete: true }]);
   });
 
@@ -336,6 +347,7 @@ describe(resolveConfigExtends, () => {
     const childPath = writeConfig(dir, "child.json", { extends: "./base.json", labels: [] });
 
     const resolved = await resolveConfigExtends(loadConfigFile(childPath), childPath);
+
     expect(resolved.prune).toBeUndefined();
   });
 
@@ -352,6 +364,7 @@ describe(resolveConfigExtends, () => {
     });
 
     const resolved = await resolveConfigExtends(loadConfigFile(childPath), childPath);
+
     expect(resolved.prune).toBe(false);
   });
 
@@ -368,6 +381,7 @@ describe(resolveConfigExtends, () => {
     });
 
     const resolved = await resolveConfigExtends(loadConfigFile(aPath), aPath);
+
     expect(resolved.labels.map((label) => label.name)).toStrictEqual([
       "from-c",
       "from-b",
@@ -390,6 +404,7 @@ describe(resolveConfigExtends, () => {
     });
 
     const resolved = await resolveConfigExtends(loadConfigFile(childPath), childPath);
+
     expect(resolved.labels).toStrictEqual([
       { name: "shared", color: "#333333" },
       { name: "only-b1", color: "#222222" },
@@ -446,6 +461,7 @@ describe(resolveConfigExtends, () => {
     });
 
     const resolved = await resolveConfigExtends(loadConfigFile(childPath), childPath, fetcher);
+
     expect(resolved.labels.map((label) => label.name)).toStrictEqual(["shared", "local"]);
   });
 
@@ -482,6 +498,7 @@ describe("fetchRemoteConfig with extends", () => {
       repo: "r",
       path: "configs/labels.json",
     });
+
     expect(config.labels.map((label) => label.name)).toStrictEqual(["base", "child"]);
   });
 
@@ -497,6 +514,7 @@ describe("fetchRemoteConfig with extends", () => {
     });
 
     const config = await fetchRemoteConfig(fetcher, { owner: "o", repo: "r" });
+
     expect(config.labels.map((label) => label.name)).toStrictEqual(["base", "child"]);
   });
 
@@ -526,6 +544,7 @@ describe("fetchRemoteConfig with extends", () => {
     });
 
     const config = await fetchRemoteConfig(fetcher, { owner: "o", repo: "r" });
+
     expect(config.labels.map((label) => label.name)).toStrictEqual(["shared", "local"]);
   });
 });
@@ -535,6 +554,7 @@ describe(serializeConfigDocument, () => {
 
   it("emits YAML with an editor schema directive", () => {
     const doc = serializeConfigDocument(labels, "yaml");
+
     expect(doc).toContain(`# yaml-language-server: $schema=${CONFIG_SCHEMA_URL}`);
     expect(doc).toContain("labels:");
     expect(doc).toContain("name: bug");
@@ -543,6 +563,7 @@ describe(serializeConfigDocument, () => {
   it("emits JSON with $schema", () => {
     const doc = serializeConfigDocument(labels, "json");
     const parsed = JSON.parse(doc);
+
     expect(parsed.$schema).toBe(CONFIG_SCHEMA_URL);
     expect(parsed.labels).toHaveLength(1);
   });
@@ -551,12 +572,14 @@ describe(serializeConfigDocument, () => {
     for (const format of ["yaml", "json"] as const) {
       const doc = serializeConfigDocument(labels, format);
       const parsed = parseConfig(doc, format);
+
       expect(parsed.labels).toStrictEqual(labels);
     }
   });
 
   it("omits empty optional fields", () => {
     const doc = serializeConfigDocument([{ name: "bug", color: "#d73a4a" }], "json");
+
     expect(doc).not.toContain("description");
     expect(doc).not.toContain("aliases");
     expect(doc).not.toContain("delete");

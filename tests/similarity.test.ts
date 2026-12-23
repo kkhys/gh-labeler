@@ -36,6 +36,7 @@ describe(calculateLabelSimilarity, () => {
 
   it("gives partial similarity to related names", () => {
     const similarity = calculateLabelSimilarity("bug-report", "bug");
+
     expect(similarity).toBeGreaterThan(0);
     expect(similarity).toBeLessThan(1);
   });

@@ -27,6 +27,7 @@ describe(normalizeColor, () => {
 describe(validateLabelSpec, () => {
   it("accepts a minimal valid label", () => {
     const spec = validateLabelSpec({ name: "bug", color: "#ff0000" }, "labels[0]");
+
     expect(spec).toStrictEqual({ name: "bug", color: "#ff0000" });
   });
 
@@ -41,6 +42,7 @@ describe(validateLabelSpec, () => {
       },
       "labels[0]",
     );
+
     expect(spec).toStrictEqual({
       name: "bug",
       color: "#ff0000",
@@ -51,6 +53,7 @@ describe(validateLabelSpec, () => {
 
   it("accepts a deletion entry without a color", () => {
     const spec = validateLabelSpec({ name: "wontfix", delete: true }, "labels[0]");
+
     expect(spec).toStrictEqual({ name: "wontfix", delete: true });
   });
 
@@ -59,6 +62,7 @@ describe(validateLabelSpec, () => {
       { name: "wontfix", color: "#ff0000", description: "old", delete: true },
       "labels[0]",
     );
+
     expect(spec).toStrictEqual({ name: "wontfix", delete: true });
   });
 
@@ -115,6 +119,7 @@ describe(validateLabelSpec, () => {
       { name: "bug", color: "#ff0000", description: "a".repeat(100) },
       "labels[0]",
     );
+
     expect(spec).toMatchObject({ description: "a".repeat(100) });
   });
 
@@ -131,6 +136,7 @@ describe(validateLabelSpec, () => {
     // 100 emoji = 200 UTF-16 units but exactly 100 characters on GitHub.
     const description = "😀".repeat(100);
     const spec = validateLabelSpec({ name: "bug", color: "#ff0000", description }, "labels[0]");
+
     expect(spec).toMatchObject({ description });
   });
 });
@@ -138,7 +144,9 @@ describe(validateLabelSpec, () => {
 describe(defaultLabels, () => {
   it("provides a valid starter set", () => {
     const labels = defaultLabels();
+
     expect(labels.length).toBeGreaterThan(0);
+
     for (const [i, label] of labels.entries()) {
       expect(validateLabelSpec(label, `labels[${i}]`)).toStrictEqual(label);
     }
@@ -146,6 +154,7 @@ describe(defaultLabels, () => {
 
   it("includes the classic GitHub defaults", () => {
     const names = defaultLabels().map((label) => label.name);
+
     expect(names).toContain("bug");
     expect(names).toContain("enhancement");
     expect(names).toContain("good first issue");

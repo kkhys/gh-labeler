@@ -88,11 +88,13 @@ describe(resolveRepository, () => {
 
   it("prefers the explicit argument", () => {
     process.env["GITHUB_REPOSITORY"] = "env/repo";
+
     expect(resolveRepository("cli/repo")).toBe("cli/repo");
   });
 
   it("falls back to GITHUB_REPOSITORY", () => {
     process.env["GITHUB_REPOSITORY"] = "env/repo";
+
     expect(resolveRepository()).toBe("env/repo");
   });
 
@@ -105,6 +107,7 @@ describe(resolveRepository, () => {
     // Keep git from discovering a clone above the temp directory, since
     // TMPDIR can itself live inside one.
     process.env["GIT_CEILING_DIRECTORIES"] = dirname(dir);
+
     expect(() => resolveRepository(undefined, dir)).toThrow(ConfigError);
   });
 });
@@ -141,6 +144,7 @@ describe(resolveToken, () => {
 
   it("falls back to GH_TOKEN", () => {
     delete process.env["GITHUB_TOKEN"];
+
     expect(resolveToken()).toBe("gh-token");
   });
 

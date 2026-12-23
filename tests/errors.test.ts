@@ -13,6 +13,7 @@ import {
 describe("exit code table", () => {
   it("are all distinct", () => {
     const codes = Object.values(EXIT_CODES);
+
     expect(new Set(codes).size).toBe(codes.length);
   });
 });
@@ -47,11 +48,13 @@ describe("error classes", () => {
 describe(toGhLabelerError, () => {
   it("passes GhLabelerError through unchanged", () => {
     const original = new ConfigError("x");
+
     expect(toGhLabelerError(original)).toBe(original);
   });
 
   it("wraps plain errors with the general_error code", () => {
     const wrapped = toGhLabelerError(new Error("boom"));
+
     expect(wrapped).toBeInstanceOf(GhLabelerError);
     expect(wrapped.code).toBe("general_error");
     expect(wrapped.exitCode).toBe(EXIT_CODES.GENERAL_ERROR);
@@ -60,12 +63,14 @@ describe(toGhLabelerError, () => {
 
   it("wraps errors carrying an HTTP status as ApiError", () => {
     const wrapped = toGhLabelerError(Object.assign(new Error("boom"), { status: 500 }));
+
     expect(wrapped.code).toBe("github_api_error");
     expect(wrapped.exitCode).toBe(EXIT_CODES.GENERAL_ERROR);
   });
 
   it("wraps non-error values", () => {
     const wrapped = toGhLabelerError("boom");
+
     expect(wrapped.message).toBe("boom");
     expect(wrapped.code).toBe("general_error");
   });
